@@ -21,7 +21,6 @@ services:
   fastapi:
     build:
       context: .
-     
       dockerfile: fastapi/Dockerfile
     ports:
       - "1198:8000" 
