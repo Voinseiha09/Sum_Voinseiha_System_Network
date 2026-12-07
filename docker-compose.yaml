@@ -16,3 +16,12 @@ services:
     container_name: Sum_Voinseiha_System_Network_client13
     ports:
       - "8199:80"
+
+
+  fastapi:
+    build:
+      context: .
+     
+      dockerfile: fastapi/Dockerfile
+    ports:
+      - "8198:8000" 
