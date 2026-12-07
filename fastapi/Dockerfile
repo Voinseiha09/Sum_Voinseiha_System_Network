@@ -2,7 +2,7 @@
 
 FROM python:3.12-slim
 
-COPY fastapi /fastapi /
+COPY fastapi/ fastapi/
 
 WORKDIR /
 
