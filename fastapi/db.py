@@ -28,7 +28,11 @@ async def create_table():
     await conn.execute(sql)
     await conn.close()
 
-
+    async def create_user():
+      ...
+    async def read_user():
+        ...
+     
 
 if __name__ == "__main__":
     import asyncio
