@@ -17,10 +17,37 @@ services:
     ports:
       - "8199:80"
 
+  db:
+    image: postgres:16-alpine
+    container_name: Sum_Voinseiha_System_Network_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminadmin
+      POSTGRES_DB: database
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d database"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   fastapi:
     build:
       context: .
       dockerfile: fastapi/Dockerfile
+    container_name: Sum_Voinseiha_System_Network_fastapi
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: admin
+      DB_PASSWORD: adminadmin
+      DB_NAME: database
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
-      - "1198:8000" 
+      - "1198:8000"
+
+volumes:
+  postgres_data:
