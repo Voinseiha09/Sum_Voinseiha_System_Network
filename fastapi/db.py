@@ -38,6 +38,7 @@ async def create_table():
         await conn.close()
 
 
+
 # Create user
 async def create_user(username, password):
 
