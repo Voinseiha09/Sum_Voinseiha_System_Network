@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+admin
+client
+postgresql
+mongodb
+express
+server
+docker-compose.yaml
+readme.md

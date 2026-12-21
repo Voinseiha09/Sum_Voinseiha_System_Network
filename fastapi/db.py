@@ -3,9 +3,9 @@ import os
 
 # PostgreSQL database configuration
 PROTOCOL = "postgresql"
-USERNAME = os.getenv("DB_USER", "admin")
-PASSWORD = os.getenv("DB_PASSWORD", "adminadmin")
-HOST = os.getenv("DB_HOST", "postgresql")
+USERNAME = os.getenv("DB_USER") or os.getenv("POSTGRES_USER", "admin")
+PASSWORD = os.getenv("DB_PASSWORD") or os.getenv("POSTGRES_PASSWORD", "adminadmin")
+HOST = os.getenv("DB_HOST", "localhost")
 PORT = int(os.getenv("DB_PORT", "5432"))
 DATABASE = os.getenv("DB_NAME", "database")
 

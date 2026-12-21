@@ -1,26 +1,26 @@
-name: sum_voinseiha_system_network
+name: Sum_Voinseiha_System_Network
 
 services:
   admin:
     build:
-      context: .
-      dockerfile: admin/Dockerfile
+      context: ./admin
+      dockerfile: Dockerfile
     container_name: Sum_Voinseiha_System_Network_admin12
     ports:
       - "8198:80"
 
   client:
     build:
-      context: .
-      dockerfile: client/Dockerfile
+      context: ./client
+      dockerfile: Dockerfile
     container_name: Sum_Voinseiha_System_Network_client13
     ports:
       - "8199:80"
 
   postgresql:
     build:
-      context: .
-      dockerfile: postgresql/Dockerfile
+      context: ./postgresql
+      dockerfile: Dockerfile
     container_name: Sum_Voinseiha_System_Network_db
     environment:
       - POSTGRES_USER=$POSTGRES_USER
@@ -30,11 +30,16 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d database"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   mongodb:
     build:
-      context: .
-      dockerfile: mongodb/Dockerfile
+      context: ./mongodb
+      dockerfile: Dockerfile
     container_name: Sum_Voinseiha_System_Network_mongodb
     environment:
       - MONGO_INITDB_ROOT_USERNAME=$MONGO_INITDB_ROOT_USERNAME
@@ -43,6 +48,11 @@ services:
       - "127.0.0.1:27017:27017"
     volumes:
       - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"db.adminCommand('ping').ok\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   fastapi:
     build:
@@ -56,17 +66,22 @@ services:
       - DB_PASSWORD=$POSTGRES_PASSWORD
       - DB_NAME=database
     depends_on:
-      - postgresql
+      postgresql:
+        condition: service_healthy
     ports:
       - "1198:8000"
 
   express:
     build:
-      context: .
-      dockerfile: express/Dockerfile
+      context: ./express
+      dockerfile: Dockerfile
     container_name: Sum_Voinseiha_System_Network_express
+    environment:
+      - PORT=3000
+      - MONGO_URL=mongodb://$MONGO_INITDB_ROOT_USERNAME:$MONGO_INITDB_ROOT_PASSWORD@mongodb:27017
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
     ports:
       - "3198:3000"
 

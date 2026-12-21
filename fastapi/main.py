@@ -1,17 +1,33 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from db import create_table, create_user, delete_user, read_user, update_user
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await create_table()
+    for attempt in range(10):
+        try:
+            await create_table()
+            break
+        except OSError:
+            if attempt == 9:
+                raise
+            await asyncio.sleep(2)
     yield
 
 
 app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
