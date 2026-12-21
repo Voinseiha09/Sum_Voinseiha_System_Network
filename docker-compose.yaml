@@ -1,36 +1,48 @@
-name: Sum_Voinseiha_System_Network
+name: sum_voinseiha_system_network
 
 services:
   admin:
     build:
-      context: ./admin
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: admin/Dockerfile
     container_name: Sum_Voinseiha_System_Network_admin12
     ports:
       - "8198:80"
 
   client:
     build:
-      context: ./client
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: client/Dockerfile
     container_name: Sum_Voinseiha_System_Network_client13
     ports:
       - "8199:80"
 
-  db:
-    image: postgres:16-alpine
+  postgresql:
+    build:
+      context: .
+      dockerfile: postgresql/Dockerfile
     container_name: Sum_Voinseiha_System_Network_db
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: adminadmin
-      POSTGRES_DB: database
+      - POSTGRES_USER=$POSTGRES_USER
+      - POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+      - POSTGRES_DB=database
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d database"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+
+  mongodb:
+    build:
+      context: .
+      dockerfile: mongodb/Dockerfile
+    container_name: Sum_Voinseiha_System_Network_mongodb
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=$MONGO_INITDB_ROOT_USERNAME
+      - MONGO_INITDB_ROOT_PASSWORD=$MONGO_INITDB_ROOT_PASSWORD
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb_data:/data/db
 
   fastapi:
     build:
@@ -38,17 +50,26 @@ services:
       dockerfile: fastapi/Dockerfile
     container_name: Sum_Voinseiha_System_Network_fastapi
     environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: admin
-      DB_PASSWORD: adminadmin
-      DB_NAME: database
+      - DB_HOST=postgresql
+      - DB_PORT=5432
+      - DB_USER=$POSTGRES_USER
+      - DB_PASSWORD=$POSTGRES_PASSWORD
+      - DB_NAME=database
     depends_on:
-      db:
-        condition: service_healthy
+      - postgresql
     ports:
       - "1198:8000"
 
+  express:
+    build:
+      context: .
+      dockerfile: express/Dockerfile
+    container_name: Sum_Voinseiha_System_Network_express
+    depends_on:
+      - mongodb
+    ports:
+      - "3198:3000"
 
 volumes:
   postgres_data:
+  mongodb_data:
