@@ -44,7 +44,6 @@ async def create_user(username, password):
     finally:
         await conn.close()
 
-
 # Read user
 async def read_user():
     sql = """
@@ -56,7 +55,6 @@ async def read_user():
         return [dict(row) for row in result]
     finally:
         await conn.close()
-
 
 # Update user
 async def update_user(id, username, password):
@@ -71,7 +69,6 @@ async def update_user(id, username, password):
     finally:
         await conn.close()
 
-
 # Delete user
 async def delete_user(id):
     sql = """
@@ -83,7 +80,18 @@ async def delete_user(id):
     finally:
         await conn.close()
 
+async def sign_up(username, password):
+    sql = f""
 
+
+
+
+
+
+async def sign_in():
+    ...
+
+    
 # Run database initialization
 if __name__ == "__main__":
     import asyncio
