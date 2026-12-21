@@ -1,13 +1,13 @@
+import asyncpg
 import os
 
-import asyncpg
-
-PROTOCOL = os.environ.get("DB_PROTOCOL", "postgresql")
-USERNAME = os.environ.get("DB_USER", "admin")
-PASSWORD = os.environ.get("DB_PASSWORD", "adminadmin")
-HOST = os.environ.get("DB_HOST", "localhost")
-PORT = int(os.environ.get("DB_PORT", 5432))
-DATABASE = os.environ.get("DB_NAME", "database")
+# PostgreSQL database configuration
+PROTOCOL = "postgresql"
+USERNAME = os.getenv("DB_USER", "admin")
+PASSWORD = os.getenv("DB_PASSWORD", "adminadmin")
+HOST = os.getenv("DB_HOST", "postgresql")
+PORT = int(os.getenv("DB_PORT", "5432"))
+DATABASE = os.getenv("DB_NAME", "database")
 
 POSTGRESQL_URL = f"{PROTOCOL}://{USERNAME}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
 
@@ -80,6 +80,7 @@ async def delete_user(id):
         await conn.close()
 
 
+# Run database initialization
 if __name__ == "__main__":
     import asyncio
 
