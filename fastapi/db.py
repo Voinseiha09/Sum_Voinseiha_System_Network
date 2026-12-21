@@ -7,7 +7,7 @@ USERNAME = os.getenv("DB_USER") or os.getenv("POSTGRES_USER", "admin")
 PASSWORD = os.getenv("DB_PASSWORD") or os.getenv("POSTGRES_PASSWORD", "adminadmin")
 HOST = os.getenv("DB_HOST", "localhost")
 PORT = int(os.getenv("DB_PORT", "5432"))
-DATABASE = os.getenv("DB_NAME", "database")
+DATABASE = os.getenv("DB_NAME", "database")  
 
 POSTGRESQL_URL = f"{PROTOCOL}://{USERNAME}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
 
