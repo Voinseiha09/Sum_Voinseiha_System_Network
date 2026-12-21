@@ -12,6 +12,8 @@ DATABASE = os.getenv("DB_NAME", "database")
 POSTGRESQL_URL = f"{PROTOCOL}://{USERNAME}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
 
 
+
+
 # Create table
 async def create_table():
     sql = """
