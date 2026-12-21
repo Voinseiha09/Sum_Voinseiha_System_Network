@@ -1,15 +1,8 @@
 import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-
-from fastapi.status import (
-    HTTP_201_CREATED,
-    HTTP_202_ACCEPTED,
-    HTTP_401_UNAUTHORIZED,
-    HTTP_409_CONFLICT
-)
 
 from db import (
     create_table,
@@ -88,9 +81,9 @@ async def _(username: str, password: str):
     result = await sign_up(username, password)
 
     if result == True:
-        return Response(status_code=HTTP_201_CREATED)
+        return Response(status_code=status.HTTP_201_CREATED)
     else:
-        return Response(status_code=HTTP_409_CONFLICT)
+        return Response(status_code=status.HTTP_409_CONFLICT)
 
 
 # Sign In
@@ -99,6 +92,6 @@ async def _(username: str, password: str):
     result = await sign_in(username, password)
 
     if result == True:
-        return Response(status_code=HTTP_202_ACCEPTED)
+        return Response(status_code=status.HTTP_202_ACCEPTED)
     else:
-        return Response(status_code=HTTP_401_UNAUTHORIZED)
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
