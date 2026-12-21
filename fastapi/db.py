@@ -1,5 +1,6 @@
-import asyncpg
 import os
+import asyncpg
+import hashlib
 
 # PostgreSQL database configuration
 PROTOCOL = "postgresql"
@@ -22,10 +23,15 @@ async def create_table():
     CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         username VARCHAR(50) NOT NULL,
-        password VARCHAR(50) NOT NULL
-    )
+        password VARCHAR(255) NOT NULL
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username
+    ON users USING BTREE (username);
     """
+
     conn = await asyncpg.connect(POSTGRESQL_URL)
+
     try:
         await conn.execute(sql)
     finally:
@@ -80,18 +86,38 @@ async def delete_user(id):
     finally:
         await conn.close()
 
+
 async def sign_up(username, password):
-    sql = f""
 
+    result = None
 
+    sql = f"""
+    INSERT INTO users
+    (username, password)
+    VALUES
+    ('{username}', '{hashlib.sha256(password.encode()).hexdigest()}')
+    """
 
+    conn = await asyncpg.connect(POSTGRESQL_URL)
 
+    try:
+        await conn.execute(sql)
+        result = True
+    except Exception as e:
+        print(e)
+    finally:
+        await conn.close()
+
+    if result is not None:
+        return True
+    else:
+        return False
 
 
 async def sign_in():
     ...
 
-    
+
 # Run database initialization
 if __name__ == "__main__":
     import asyncio
