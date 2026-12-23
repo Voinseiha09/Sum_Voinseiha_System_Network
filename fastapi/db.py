@@ -28,6 +28,9 @@ async def create_table():
 
     CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username
     ON users USING BTREE (username);
+
+    ALTER TABLE users
+    ALTER COLUMN password TYPE VARCHAR(255);
     """
 
     conn = await asyncpg.connect(POSTGRESQL_URL)
